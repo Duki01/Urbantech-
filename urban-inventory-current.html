@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi sitio web</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Outfit", "Segoe UI", Arial, sans-serif;
+      background: #f5f8ff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superior */
+    :root { --alto-barra: 76px; }
+    @media (max-width: 700px) { :root { --alto-barra: 68px; } }
+    .barra-menu {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      height: var(--alto-barra);
+      padding: 0 clamp(16px, 5vw, 64px);
+      color: white;
+      background: linear-gradient(110deg, #00227a 0%, #0058ee 62%, #2a93ff 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 28px rgba(0, 60, 180, 0.28);
+    }
+    .logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; letter-spacing: 4px; }
+    .logo svg { width: 36px; height: 36px; }
+
+    /* Riel de iconos (barra lateral izquierda) */
+    .cuerpo { flex: 1; display: flex; min-width: 0; }
+    .riel {
+      position: sticky;
+      top: var(--alto-barra);
+      align-self: flex-start;
+      flex: none;
+      width: 68px;
+      height: calc(100vh - var(--alto-barra));
+      height: calc(100dvh - var(--alto-barra));
+      padding: 12px 4px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background: white;
+      border-right: 1px solid #dbe5fb;
+      box-shadow: 4px 0 18px rgba(0, 60, 180, 0.07);
+    }
+    .riel::-webkit-scrollbar { display: none; }
+    .riel ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .riel a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 0 6px;
+      font-size: 9.5px;
+      font-weight: 500;
+      line-height: 1.1;
+      text-align: center;
+      text-decoration: none;
+      color: #5a6b95;
+      border-radius: 12px;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+    .riel-icono { display: grid; place-items: center; width: 46px; height: 30px; border-radius: 15px; transition: background 0.2s, color 0.2s; }
+    .riel-icono svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .riel a:hover .riel-icono, .riel a:focus-visible .riel-icono { background: #eaf0fd; color: #0052e0; }
+    .riel a:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }
+    .riel a.activo { color: #0052e0; font-weight: 700; }
+    .riel a.activo .riel-icono { background: #dbe7ff; color: #0052e0; }
+
+    main { flex: 1; }
+
+    /* Pie de página */
+    footer {
+      background: #111827;
+      color: white;
+      text-align: center;
+      padding: 16px;
+    }
+
+    footer {
+      background: #071233;
+      color: #b9c8ee;
+      border-top: 3px solid #0066ff;
+      padding: 30px 20px;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+
+    /* Caja de la lista */
+    main { padding: 32px clamp(12px, 4vw, 48px); min-width: 0; }
+
+    .caja-lista {
+      max-width: 1100px;
+      max-height: 420px;
+      margin: 0 auto;
+      overflow: auto;
+      background: white;
+      border: 1px solid #d5e0fa;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 60, 180, 0.12);
+    }
+
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e6edfc; }
+    th { position: sticky; top: 0; background: #002a8f; color: white; font-weight: 500; }
+    th:nth-child(n+6), td:nth-child(n+6) { text-align: right; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: #f5f8ff; }
+
+    /* Buscador */
+    .bloque { max-width: 1100px; margin: 28px auto 20px; }
+    .bloque label { display: block; font-weight: 500; font-size: 14px; }
+    .bloque input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 12px;
+      font: inherit;
+      font-size: 16px;
+      border: 1px solid #c3d2f5;
+      border-radius: 8px;
+      background: white;
+    }
+    .opciones {
+      list-style: none;
+      max-height: 230px;
+      overflow: auto;
+      background: white;
+      border: 1px solid #c3d2f5;
+      border-radius: 8px;
+      margin-top: 4px;
+    }
+    .opciones button {
+      width: 100%;
+      padding: 11px 12px;
+      text-align: left;
+      font: inherit;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid #e6edfc;
+      cursor: pointer;
+    }
+    .opciones button:hover, .opciones button:focus-visible { background: #e3ecff; }
+    .opciones .vacio { padding: 11px 12px; }
+
+    /* Buscador de la lista */
+    .filtro { margin-top: 0; }
+    .fila-filtro { display: flex; gap: 8px; }
+    .fila-filtro input { flex: 1; min-width: 0; }
+    #sin-resultados { max-width: 1100px; margin: 12px auto 0; color: #b00020; }
+
+    /* Tabla sencilla con casillas y páginas */
+    .tabla-simple { max-height: none; box-shadow: none; }
+    .tabla-simple th { position: static; background: #f6f8fc; color: #1f2a44; font-weight: 600; }
+    .tabla-simple tbody tr:nth-child(even) { background: white; }
+    .tabla-simple tbody tr.marcada { background: #e8f0ff; }
+    .tabla-simple th:first-child, .tabla-simple td:first-child { width: 44px; text-align: center; }
+    .tabla-simple input[type="checkbox"] { width: 18px; height: 18px; accent-color: #0066ff; cursor: pointer; }
+    .paginacion { max-width: 1100px; margin: 14px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: #66718c; }
+    #paginas button { min-width: 34px; height: 34px; margin-left: 4px; font: inherit; background: white; border: 1px solid #c3d2f5; border-radius: 8px; cursor: pointer; }
+    #paginas button.activa { color: #0066ff; border-color: #0066ff; font-weight: 700; }
+    #paginas button:disabled { opacity: 0.45; cursor: default; }
+
+    /* Botones de la tabla y ventana de nuevo inventario */
+    .herramientas { max-width: 1100px; margin: 0 auto 12px; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+    .boton-claro, .boton-azul { font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+    .boton-claro { background: white; color: #1f2a44; border: 1px solid #c3d2f5; }
+    .boton-azul { background: #0066ff; color: white; border: 0; font-weight: 600; }
+    .orden { font-size: 14px; background: white; border: 1px solid #c3d2f5; border-radius: 8px; padding: 4px 10px; }
+    .orden select { font: inherit; border: 0; background: none; }
+    .columnas { position: relative; }
+    .panel-columnas { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; min-width: 160px; background: white; border: 1px solid #c3d2f5; border-radius: 8px; padding: 8px 12px; box-shadow: 0 10px 30px rgba(0, 60, 180, 0.18); }
+    .panel-columnas label { display: block; padding: 5px 0; font-size: 14px; cursor: pointer; }
+
+
+    .modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8, 20, 60, 0.55); }
+    .modal[hidden] { display: none; }
+    .ventana { width: min(520px, 100%); max-height: 90vh; overflow: auto; background: white; border-radius: 14px; padding: 20px; }
+    .cabecera-modal { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cabecera-modal h2 { font-size: 20px; color: #002a8f; }
+    #cerrar-modal { font-size: 28px; line-height: 1; background: none; border: 0; cursor: pointer; color: #66718c; }
+    .form-modal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-modal .ancho { grid-column: 1 / -1; }
+    .form-modal label { display: block; font-size: 14px; font-weight: 500; min-width: 0; }
+    .form-modal input, .form-modal select, .form-modal textarea { display: block; width: 100%; margin-top: 4px; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #c3d2f5; border-radius: 8px; background: white; }
+    .form-modal button[type="submit"] { padding: 13px; font: inherit; font-weight: 700; color: white; background: #0066ff; border: 0; border-radius: 8px; cursor: pointer; }
+    #error-inventario { color: #b00020; font-size: 14px; }
+    @media (max-width: 400px) { .form-modal { grid-template-columns: 1fr; } }
+
+
+    /* Miniatura y rueda de opciones en la lista */
+    .tabla-simple th:first-child, .tabla-simple td:first-child { width: 1%; text-align: left; }
+    .celda-marca { display: flex; align-items: center; gap: 10px; }
+    .miniatura { flex: none; display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; color: #8aa0d6; background: #eaf0fd; border: 1px solid #d5e0fa; border-radius: 8px; }
+    .miniatura img { width: 100%; height: 100%; object-fit: cover; }
+    .miniatura svg, .engranaje svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .tabla-simple th.acciones, .tabla-simple td.acciones { position: sticky; right: 0; width: 1%; text-align: center; background: white; box-shadow: -6px 0 8px -6px rgba(0, 40, 140, 0.18); }
+    .tabla-simple th.acciones { background: #f6f8fc; }
+    .tabla-simple tr.marcada td.acciones { background: #e8f0ff; }
+    .engranaje { display: grid; place-items: center; width: 34px; height: 34px; color: #4a5a85; background: none; border: 1px solid #d5e0fa; border-radius: 8px; cursor: pointer; }
+    .menu-fila { position: fixed; z-index: 50; min-width: 180px; padding: 6px; background: white; border: 1px solid #c3d2f5; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 60, 180, 0.22); }
+    .menu-fila button { display: block; width: 100%; padding: 10px 12px; text-align: left; font: inherit; font-size: 15px; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+    .menu-fila button:hover { background: #eef3ff; }
+    .menu-fila .peligro { color: #b00020; }
+    .menu-fila p { padding: 6px 12px; font-size: 14px; }
+
+    .tabla-simple table { min-width: 1000px; }
+    /* Avisos (toast) */
+    .toasts { position: fixed; z-index: 200; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+    .toast { position: relative; display: flex; align-items: center; gap: 12px; width: min(380px, 100%); padding: 14px 12px 16px 14px; overflow: hidden; color: white; background: #0f1b3d; border-radius: 12px; box-shadow: 0 14px 34px rgba(0, 20, 80, 0.4); pointer-events: auto; animation: toast-entra 0.25s ease-out; transition: opacity 0.25s, transform 0.25s; }
+    .toast.saliendo { opacity: 0; transform: translateY(8px); }
+    .toast-icono { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+    .toast-icono svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .toast-exito .toast-icono { color: #3be3a0; background: rgba(59, 227, 160, 0.18); }
+    .toast-peligro .toast-icono { color: #ff7b7b; background: rgba(255, 123, 123, 0.18); }
+    .toast-texto { flex: 1; font-size: 15px; font-weight: 500; line-height: 1.3; }
+    .toast-cerrar { flex: none; width: 30px; height: 30px; font-size: 22px; line-height: 1; color: rgba(255, 255, 255, 0.7); background: none; border: 0; border-radius: 8px; cursor: pointer; }
+    .toast-barra { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; transform-origin: left; animation: toast-barra 4s linear forwards; }
+    .toast-exito .toast-barra { background: #3be3a0; }
+    .toast-peligro .toast-barra { background: #ff7b7b; }
+    @keyframes toast-entra { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    @keyframes toast-barra { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+    @media (max-width: 600px) { .toasts { align-items: center; } }
+    @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+    /* Foto ampliada */
+    .miniatura.con-foto { cursor: zoom-in; }
+    .miniatura.con-foto:hover, .miniatura.con-foto:focus-visible { border-color: #0066ff; box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.25); outline: none; }
+    .visor { position: fixed; inset: 0; z-index: 150; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 12, 40, 0.88); }
+    .visor[hidden] { display: none; }
+    .visor img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); animation: visor-entra 0.2s ease-out; }
+    #cerrar-visor { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; font-size: 30px; line-height: 1; color: white; background: rgba(255, 255, 255, 0.16); border: 0; border-radius: 50%; cursor: pointer; }
+    @keyframes visor-entra { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+    /* Estado, nota y cambio de estado */
+    .tabla-simple table { min-width: 960px; }
+    .tabla-simple th:nth-child(9), .tabla-simple td:nth-child(9) { text-align: left; }
+    .estado { display: inline-block; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; border-radius: 999px; }
+    .estado-en-stock { color: #0a7a4b; background-color: #e2f8ee; border-color: #b8ecd2; }
+    .estado-bajo { color: #9a5b00; background-color: #fff1d6; border-color: #ffd88a; }
+    .estado-agotado { color: #b00020; background-color: #ffe3e6; border-color: #ffb9c1; }
+    .panel-estados { min-width: 240px; }
+    .panel-estados select { display: block; width: 100%; margin: 6px 0 4px; padding: 9px 10px; font: inherit; font-size: 15px; border: 1px solid #c3d2f5; border-radius: 8px; background: white; }
+    .panel-estados button { display: block; width: 100%; margin-top: 8px; }
+    .panel-estados button:disabled { opacity: 0.45; cursor: default; }
+
+    .enlace-nota { display: block; margin-top: 2px; padding: 0; font: inherit; font-size: 13px; color: #0066ff; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+    .burbuja { position: fixed; z-index: 60; display: flex; align-items: flex-start; gap: 10px; width: max-content; max-width: min(300px, calc(100vw - 16px)); padding: 12px 14px; background: #eef4ff; border: 1px solid #b9cdf7; border-radius: 16px; box-shadow: 0 12px 30px rgba(0, 60, 180, 0.25); }
+    .burbuja[hidden] { display: none; }
+    .burbuja::before { content: ""; position: absolute; top: -7px; left: var(--cola, 20px); width: 12px; height: 12px; background: #eef4ff; border-left: 1px solid #b9cdf7; border-top: 1px solid #b9cdf7; transform: rotate(45deg); }
+    .burbuja.arriba::before { top: auto; bottom: -7px; transform: rotate(225deg); }
+    .burbuja-icono { flex: none; display: grid; place-items: center; width: 28px; height: 28px; color: white; background: #0066ff; border-radius: 50%; }
+    .burbuja-icono svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .burbuja p { min-width: 0; max-height: 30vh; overflow: auto; font-size: 14px; line-height: 1.4; color: #1f2a44; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+
+  <header class="barra-menu">
+    <div class="logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 2 36 11v18L20 38 4 29V11z" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <path d="M20 12l8 8-8 8-8-8z" fill="#fff"/>
+      </svg>
+      LOGO
+    </div>
+  </header>
+
+  <div class="cuerpo">
+    <nav class="riel" aria-label="Principal">
+      <ul>
+        <li><a href="#" class="activo" aria-current="page"><span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><span class="riel-texto">Inicio</span></a></li>
+        <li><a href="#"><span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg></span><span class="riel-texto">Inventario</span></a></li>
+        <li><a href="#"><span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l3 11h10l3-8H7M9 20h.01M18 20h.01"/></svg></span><span class="riel-texto">Ventas</span></a></li>
+        <li><a href="#"><span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M12 20V4M20 20v-6"/></svg></span><span class="riel-texto">Estadísticas</span></a></li>
+        <li><a href="#"><span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></span><span class="riel-texto">Historial</span></a></li>
+        <li><a href="#"><span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg></span><span class="riel-texto">Configuración</span></a></li>
+      </ul>
+    </nav>
+
+  <main>
+    <section class="bloque filtro">
+      <label for="filtro">Buscar en la lista</label>
+      <form id="form-filtro" class="fila-filtro">
+        <input id="filtro" type="search" enterkeyhint="search" placeholder="Ej.: 44776 o cable" autocomplete="off">
+      </form>
+      <ul id="filtro-opciones" class="opciones" hidden></ul>
+    </section>
+
+    <div class="herramientas">
+      <button type="button" id="exportar" class="boton-claro">Exportar</button>
+      <button type="button" id="nuevo-inventario" class="boton-azul">+ Nuevo inventario</button>
+      <label class="orden">Ordenar por:
+        <select id="orden">
+          <option value="reciente">Más reciente</option>
+          <option value="nombre">Nombre (A-Z)</option>
+          <option value="importadoraMenor">Importadora: menor a mayor</option>
+          <option value="importadoraMayor">Importadora: mayor a menor</option>
+          <option value="ventaMenor">Venta: menor a mayor</option>
+          <option value="ventaMayor">Venta: mayor a menor</option>
+        </select>
+      </label>
+      <div class="columnas">
+        <button type="button" id="boton-columnas" class="boton-claro" aria-haspopup="true">Columnas ▾</button>
+        <div id="panel-columnas" class="panel-columnas" hidden></div>
+      </div>
+    </div>
+
+    <div class="caja-lista tabla-simple" tabindex="0" aria-label="Lista de productos">
+      <table>
+        <thead>
+          <tr><th><input type="checkbox" id="marcar-todo" aria-label="Marcar todos"></th><th>Código</th><th>Descripción</th><th>Categoría</th><th>Med.</th><th>Cant</th><th>Precio importadora</th><th>Venta</th><th>Estado</th><th class="acciones"></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>A0129</td><td>AUDIFONOS BT C-1101 200H STANDBY</td><td>Audífonos</td><td>UND</td><td>6,00</td><td>6,80</td><td>6,80</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>A0119</td><td>AUDIFONOS BT MAX PRO</td><td>Audífonos</td><td>UND</td><td>12,00</td><td>5,50</td><td>5,50</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>45800</td><td>CABLE LDNIO LS241 1M 50W USB-TC</td><td>Cables</td><td>UND</td><td>8,00</td><td>3,55</td><td>3,55</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>43251</td><td>CABLE LDNIO LS371 1M 12W 2.1A USB-TC</td><td>Cables</td><td>UND</td><td>8,00</td><td>1,10</td><td>1,10</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>44670</td><td>CABLE LDNIO LS841 1M 25W USB-TC - WHITE</td><td>Cables</td><td>UND</td><td>20,00</td><td>1,00</td><td>1,00</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>44673</td><td>CABLE LDNIO LS842 2M 25W USB-TC - WHITE</td><td>Cables</td><td>UND</td><td>10,00</td><td>1,10</td><td>1,10</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>45137</td><td>CABLE ECCO EC-10M 18W 1M USB-V8 ++.</td><td>Cables</td><td>UND</td><td>20,00</td><td>0,60</td><td>0,60</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>45991</td><td>CABLE ECCO EC-20C 65W USB-IPH 2M</td><td>Cables</td><td>UND</td><td>15,00</td><td>1,20</td><td>1,20</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>44776</td><td>CARGADOR LDNIO A2317C 30W 2P USB+PD + cab TC-IPH</td><td>Cargadores</td><td>UND</td><td>7,00</td><td>8,50</td><td>8,50</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>45045</td><td>CARGADOR LDNIO H2221 12W 2USB SOLO CUBO</td><td>Cargadores</td><td>UND</td><td>15,00</td><td>1,70</td><td>1,70</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>44686</td><td>PARLANTE LDNIO BT BTS12 1x9W</td><td>Parlantes</td><td>UND</td><td>2,00</td><td>12,90</td><td>12,90</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>45776</td><td>PARLANTE BT JEDEL MINI SC24127</td><td>Parlantes</td><td>UND</td><td>3,00</td><td>7,10</td><td>7,10</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>44580</td><td>MICROFONO TC WIRELESS K8</td><td>Micrófonos</td><td>UND</td><td>3,00</td><td>2,90</td><td>2,90</td></tr>
+          <tr><td><input type="checkbox" aria-label="Marcar producto"></td><td>45586</td><td>AUDIFONOS LDNIO BT H01</td><td>Audífonos</td><td>UND</td><td>1,00</td><td>27,80</td><td>27,80</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p id="sin-resultados" hidden>No se encontró ningún producto con esa búsqueda.</p>
+    <div class="paginacion">
+      <span id="resumen"></span>
+      <div id="paginas"></div>
+    </div>
+  </main>
+  </div>
+
+  <footer>Pie de página</footer>
+
+  <div id="nota-burbuja" class="burbuja" role="dialog" aria-label="Nota del producto" hidden>
+    <span class="burbuja-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg></span>
+    <p id="nota-texto"></p>
+  </div>
+
+  <div id="visor" class="visor" hidden>
+    <button type="button" id="cerrar-visor" aria-label="Cerrar foto">×</button>
+    <img id="visor-img" alt="Foto del producto">
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <div id="menu-fila" class="menu-fila" role="menu" hidden>
+    <div id="menu-opciones">
+      <button type="button" id="menu-modificar" role="menuitem">Modificar</button>
+      <button type="button" id="menu-eliminar" role="menuitem" class="peligro">Eliminar</button>
+    </div>
+    <div id="menu-confirmar" hidden>
+      <p>¿Eliminar este producto?</p>
+      <button type="button" id="menu-si" class="peligro">Sí, eliminar</button>
+      <button type="button" id="menu-no">Cancelar</button>
+    </div>
+  </div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="ventana" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+      <div class="cabecera-modal">
+        <h2 id="titulo-modal">Nuevo inventario</h2>
+        <button type="button" id="cerrar-modal" aria-label="Cerrar">×</button>
+      </div>
+      <form id="form-inventario" class="form-modal">
+        <label class="ancho">Nombre del producto <input id="n-nombre" required></label>
+        <label>Código o SKU <input id="n-codigo" required></label>
+        <label>Categoría <input id="n-categoria"></label>
+        <label>Unidad de medida
+          <select id="n-unidad">
+            <option>UND</option><option>CAJA</option><option>PAQ</option><option>LT</option><option>KG</option>
+          </select>
+        </label>
+        <label>Cantidad disponible <input id="n-cantidad" type="number" min="0" step="1" required></label>
+        <label>Precio de importadora <input id="n-compra" inputmode="decimal" required></label>
+        <label>Precio de venta <input id="n-venta" inputmode="decimal" required></label>
+        <section class="config-stock ancho" aria-labelledby="titulo-limites-stock">
+          <h3 id="titulo-limites-stock">Configuración de límites de stock</h3>
+          <p>Define hasta qué cantidad quieres que el producto se considere con stock bajo. Los límites se pueden modificar en cualquier momento.</p>
+          <label>Stock bajo: desde 1 hasta
+            <input id="n-limite-bajo" type="number" min="1" step="1" value="5" required>
+          </label>
+          <div class="vista-rangos" id="vista-rangos" aria-live="polite">
+            <div><span class="punto-rango verde"></span><strong>En stock:</strong> desde 6 unidades en adelante.</div>
+            <div><span class="punto-rango amarillo"></span><strong>Stock bajo:</strong> de 1 a 5 unidades.</div>
+            <div><span class="punto-rango rojo"></span><strong>Agotado:</strong> 0 unidades.</div>
+          </div>
+          <small>El rango «En stock» no tiene máximo: admite cualquier cantidad superior al límite de stock bajo.</small>
+          <div class="nota-automatizacion"><strong>Preparado para automatización futura.</strong> Más adelante, las ventas descontarán unidades y las entradas de mercancía las sumarán automáticamente. Por ahora puedes editar la cantidad disponible manualmente.</div>
+        </section>
+        <label class="ancho">Imagen del producto (opcional) <input id="n-imagen" type="file" accept="image/*"></label>
+        <label class="ancho">Descripción / nota (opcional) <textarea id="n-descripcion" rows="3"></textarea></label>
+        <p id="error-inventario" class="ancho" role="alert"></p>
+        <button type="submit" id="boton-guardar" class="ancho">Añadir al inventario</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const riel = document.querySelector('.riel');
+
+    riel.addEventListener('click', evento => {
+      const enlace = evento.target.closest('a');
+      if (!enlace) return;
+      evento.preventDefault();
+      riel.querySelectorAll('a').forEach(a => {
+        const activo = a === enlace;
+        a.classList.toggle('activo', activo);
+        if (activo) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+    });
+
+    const $ = id => document.getElementById(id);
+    const aNumero = texto => Number(texto.trim().replace(',', '.'));
+    const aTexto = numero => numero.toFixed(2).replace('.', ',');
+
+    // Buscador, casillas y páginas de la primera lista
+    const POR_PAGINA = 10;
+    let filasLista = [...document.querySelector('.caja-lista tbody').rows];
+    const limpiar = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const textoFila = f => limpiar(f.cells[1].textContent + ' ' + f.dataset.nombre);
+    let coincidentes = [...filasLista];
+    let pagina = 1;
+    let condicionActual = () => true;
+
+    function crearBoton(texto, destino, desactivado, etiqueta) {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.textContent = texto;
+      boton.disabled = desactivado;
+      if (etiqueta) boton.setAttribute('aria-label', etiqueta);
+      if (!etiqueta && destino === pagina) boton.className = 'activa';
+      boton.addEventListener('click', () => { pagina = destino; dibujar(); });
+      $('paginas').append(boton);
+    }
+
+    function actualizarMarcarTodo() {
+      const visibles = filasLista.filter(f => !f.hidden);
+      $('marcar-todo').checked = visibles.length > 0 &&
+        visibles.every(f => f.querySelector('input').checked);
+    }
+
+    function dibujar() {
+      const total = coincidentes.length;
+      const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+      if (pagina > paginas) pagina = paginas;
+      const inicio = (pagina - 1) * POR_PAGINA;
+      const visibles = coincidentes.slice(inicio, inicio + POR_PAGINA);
+
+      filasLista.forEach(f => f.hidden = !visibles.includes(f));
+      $('sin-resultados').hidden = total > 0;
+      $('resumen').textContent = total
+        ? 'Mostrando ' + (inicio + 1) + '–' + (inicio + visibles.length) + ' de ' + total + ' resultados'
+        : '';
+
+      $('paginas').replaceChildren();
+      if (paginas > 1) {
+        crearBoton('‹', pagina - 1, pagina === 1, 'Página anterior');
+        for (let i = 1; i <= paginas; i++) crearBoton(String(i), i, false);
+        crearBoton('›', pagina + 1, pagina === paginas, 'Página siguiente');
+      }
+      actualizarMarcarTodo();
+    }
+
+    function mostrarFilas(condicion) {
+      condicionActual = condicion;
+      coincidentes = filasLista.filter(condicion);
+      pagina = 1;
+      dibujar();
+    }
+
+    // Casillas
+    $('marcar-todo').addEventListener('change', () => {
+      filasLista.filter(f => !f.hidden).forEach(f => {
+        f.querySelector('input').checked = $('marcar-todo').checked;
+        f.classList.toggle('marcada', $('marcar-todo').checked);
+      });
+    });
+
+    document.querySelector('.caja-lista tbody').addEventListener('change', evento => {
+      if (!evento.target.matches('input[type="checkbox"]')) return;
+      const fila = evento.target.closest('tr');
+      fila.classList.toggle('marcada', evento.target.checked);
+      actualizarMarcarTodo();
+    });
+
+    // Buscador
+    $('filtro').addEventListener('input', () => {
+      const texto = limpiar($('filtro').value.trim());
+      const opciones = $('filtro-opciones');
+      opciones.replaceChildren();
+      opciones.hidden = !texto;
+      if (!texto) { mostrarFilas(() => true); return; }
+
+      const encontrados = filasLista.filter(f => textoFila(f).includes(texto));
+      encontrados.forEach(f => {
+        const item = document.createElement('li');
+        const opcion = document.createElement('button');
+        opcion.type = 'button';
+        opcion.textContent = f.cells[1].textContent + ' - ' + f.dataset.nombre;
+        opcion.addEventListener('click', () => {
+          $('filtro').value = opcion.textContent;
+          opciones.hidden = true;
+          mostrarFilas(fila => fila === f);
+        });
+        item.append(opcion);
+        opciones.append(item);
+      });
+
+      if (!encontrados.length) {
+        const item = document.createElement('li');
+        item.className = 'vacio';
+        item.textContent = 'No hay resultados';
+        opciones.append(item);
+      }
+    });
+
+    $('form-filtro').addEventListener('submit', evento => {
+      evento.preventDefault();
+      const texto = limpiar($('filtro').value.trim());
+      $('filtro-opciones').hidden = true;
+      mostrarFilas(f => textoFila(f).includes(texto));
+    });
+
+    dibujar();
+
+    // Inventario: ordenar, columnas, exportar y nuevo producto
+    const cuerpoLista = document.querySelector('.caja-lista tbody');
+    let siguienteId = filasLista.length + 1;
+    filasLista.forEach((f, i) => f.dataset.id = filasLista.length - i);
+
+    const precioDe = (f, columna) => aNumero(f.cells[columna].textContent);
+    const comparar = {
+      reciente: (a, b) => b.dataset.id - a.dataset.id,
+      nombre: (a, b) => a.dataset.nombre.localeCompare(b.dataset.nombre, 'es'),
+      importadoraMenor: (a, b) => precioDe(a, 6) - precioDe(b, 6),
+      importadoraMayor: (a, b) => precioDe(b, 6) - precioDe(a, 6),
+      ventaMenor: (a, b) => precioDe(a, 7) - precioDe(b, 7),
+      ventaMayor: (a, b) => precioDe(b, 7) - precioDe(a, 7)
+    };
+
+    function ordenar() {
+      filasLista.sort(comparar[$('orden').value]);
+      filasLista.forEach(f => cuerpoLista.append(f));
+      mostrarFilas(condicionActual);
+    }
+    $('orden').addEventListener('change', ordenar);
+
+    // Columnas
+    const nombresColumnas = ['Código', 'Descripción', 'Categoría', 'Med.', 'Cant', 'Precio importadora', 'Venta', 'Estado'];
+    const ocultas = new Set();
+    const panelColumnas = $('panel-columnas');
+
+    function aplicarColumnas() {
+      document.querySelectorAll('.tabla-simple tr').forEach(tr => {
+        [...tr.cells].forEach((celda, c) => celda.style.display = ocultas.has(c) ? 'none' : '');
+      });
+    }
+
+    nombresColumnas.forEach((nombre, i) => {
+      const etiqueta = document.createElement('label');
+      const casilla = document.createElement('input');
+      casilla.type = 'checkbox';
+      casilla.checked = true;
+      casilla.addEventListener('change', () => {
+        if (casilla.checked) ocultas.delete(i + 1); else ocultas.add(i + 1);
+        aplicarColumnas();
+      });
+      etiqueta.append(casilla, ' ' + nombre);
+      panelColumnas.append(etiqueta);
+    });
+
+    $('boton-columnas').addEventListener('click', evento => {
+      evento.stopPropagation();
+      panelColumnas.hidden = !panelColumnas.hidden;
+    });
+    document.addEventListener('click', evento => {
+      if (!panelColumnas.contains(evento.target)) panelColumnas.hidden = true;
+    });
+
+    // Exportar a CSV (se abre en Excel)
+    $('exportar').addEventListener('click', () => {
+      const comillas = t => '"' + t.replace(/"/g, '""') + '"';
+      const lineas = [nombresColumnas.map(comillas).join(';')];
+      filasLista.forEach(f => lineas.push([
+        f.cells[1].textContent, f.dataset.nombre, f.cells[3].textContent, f.cells[4].textContent,
+        f.cells[5].textContent, f.cells[6].textContent, f.cells[7].textContent, ESTADOS[estadoDe(f)]
+      ].map(comillas).join(';')));
+      const archivo = new Blob(['\ufeff' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const enlace = document.createElement('a');
+      enlace.href = URL.createObjectURL(archivo);
+      enlace.download = 'inventario.csv';
+      enlace.click();
+      URL.revokeObjectURL(enlace.href);
+    });
+
+    // Lista: miniatura, menú de opciones (modificar / eliminar)
+    const ICONO_IMAGEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01"/></svg>';
+    const ICONO_ENGRANAJE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+    // El estado se calcula a partir de la cantidad disponible y del límite propio de cada producto.
+    const LIMITE_BAJO_PREDETERMINADO = 5;
+    const ESTADOS = { 'en-stock': 'En stock', 'bajo': 'Stock bajo', 'agotado': 'Agotado' };
+
+    function estadoDe(fila) {
+      const cantidad = Math.max(0, aNumero(fila.cells[5].textContent));
+      const limiteBajo = Math.max(1, Number(fila.dataset.limiteBajo || LIMITE_BAJO_PREDETERMINADO));
+      if (cantidad === 0) return 'agotado';
+      return cantidad <= limiteBajo ? 'bajo' : 'en-stock';
+    }
+
+    function actualizarEstado(fila) {
+      const etiqueta = fila.querySelector('.estado');
+      const efectivo = estadoDe(fila);
+      etiqueta.textContent = ESTADOS[efectivo];
+      etiqueta.className = 'estado estado-' + efectivo;
+      etiqueta.title = 'Estado calculado según la cantidad disponible y el límite configurado';
+    }
+
+    // Descripción con enlace "Nota" (si el producto tiene nota)
+    function pintarNombre(fila) {
+      const celda = fila.cells[2];
+      celda.replaceChildren();
+      const nombre = document.createElement('span');
+      nombre.className = 'nombre';
+      nombre.textContent = fila.dataset.nombre;
+      celda.append(nombre);
+      if (fila.dataset.descripcion) {
+        const enlace = document.createElement('button');
+        enlace.type = 'button';
+        enlace.className = 'enlace-nota';
+        enlace.textContent = 'Nota';
+        enlace.setAttribute('aria-haspopup', 'dialog');
+        celda.append(enlace);
+      }
+    }
+
+    function actualizarMiniatura(fila) {
+      const miniatura = fila.querySelector('.miniatura');
+      miniatura.replaceChildren();
+      const hayFoto = !!fila.dataset.imagen;
+      miniatura.classList.toggle('con-foto', hayFoto);
+      if (hayFoto) {
+        miniatura.tabIndex = 0;
+        miniatura.setAttribute('role', 'button');
+        miniatura.setAttribute('aria-label', 'Ampliar foto');
+      } else {
+        miniatura.removeAttribute('tabindex');
+        miniatura.removeAttribute('role');
+        miniatura.removeAttribute('aria-label');
+      }
+      if (fila.dataset.imagen) {
+        const imagen = new Image();
+        imagen.alt = '';
+        imagen.src = fila.dataset.imagen;
+        miniatura.append(imagen);
+      } else {
+        miniatura.innerHTML = ICONO_IMAGEN;
+      }
+    }
+
+    function prepararFila(fila) {
+      const casilla = fila.cells[0].querySelector('input');
+      const contenedor = document.createElement('div');
+      contenedor.className = 'celda-marca';
+      const miniatura = document.createElement('span');
+      miniatura.className = 'miniatura';
+      contenedor.append(casilla, miniatura);
+      fila.cells[0].replaceChildren(contenedor);
+
+      fila.dataset.nombre = fila.cells[2].textContent;
+      fila.dataset.limiteBajo = fila.dataset.limiteBajo || String(LIMITE_BAJO_PREDETERMINADO);
+
+      const celdaEstado = fila.insertCell();
+      const etiqueta = document.createElement('span');
+      etiqueta.className = 'estado';
+      etiqueta.setAttribute('aria-label', 'Estado calculado del stock');
+      celdaEstado.append(etiqueta);
+
+      const celda = fila.insertCell();
+      celda.className = 'acciones';
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'engranaje';
+      boton.setAttribute('aria-label', 'Opciones del producto');
+      boton.setAttribute('aria-haspopup', 'true');
+      boton.innerHTML = ICONO_ENGRANAJE;
+      celda.append(boton);
+      actualizarMiniatura(fila);
+      pintarNombre(fila);
+      actualizarEstado(fila);
+    }
+    filasLista.forEach(prepararFila);
+
+    // Nota en burbuja
+    const burbuja = $('nota-burbuja');
+    let botonNota = null;
+
+    function cerrarNota() {
+      burbuja.hidden = true;
+      botonNota = null;
+    }
+
+    function abrirNota(boton) {
+      botonNota = boton;
+      $('nota-texto').textContent = boton.closest('tr').dataset.descripcion;
+      burbuja.hidden = false;
+      const caja = boton.getBoundingClientRect();
+      const ancho = burbuja.offsetWidth;
+      const alto = burbuja.offsetHeight;
+      const izquierda = Math.min(Math.max(8, caja.left), window.innerWidth - ancho - 8);
+      const abajo = caja.bottom + 10;
+      const arriba = caja.top - 10 - alto;
+      const encima = abajo + alto > window.innerHeight && arriba > 8;
+      burbuja.style.left = izquierda + 'px';
+      burbuja.style.top = (encima ? arriba : abajo) + 'px';
+      burbuja.classList.toggle('arriba', encima);
+      burbuja.style.setProperty('--cola', Math.min(Math.max(16, caja.left + 14 - izquierda), ancho - 30) + 'px');
+    }
+
+    cuerpoLista.addEventListener('click', evento => {
+      const boton = evento.target.closest('.enlace-nota');
+      if (!boton) return;
+      if (!burbuja.hidden && botonNota === boton) cerrarNota(); else abrirNota(boton);
+    });
+    document.addEventListener('click', evento => {
+      if (!evento.target.closest('.enlace-nota') && !burbuja.contains(evento.target)) cerrarNota();
+    });
+    document.addEventListener('scroll', evento => { if (!burbuja.contains(evento.target)) cerrarNota(); }, true);
+    window.addEventListener('resize', cerrarNota);
+
+    // Ver la foto ampliada
+    const visor = $('visor');
+    const cerrarVisor = () => { visor.hidden = true; $('visor-img').removeAttribute('src'); };
+    function abrirVisor(origen) {
+      $('visor-img').src = origen;
+      visor.hidden = false;
+      $('cerrar-visor').focus();
+    }
+    cuerpoLista.addEventListener('click', evento => {
+      const miniatura = evento.target.closest('.con-foto');
+      if (miniatura) abrirVisor(miniatura.querySelector('img').src);
+    });
+    cuerpoLista.addEventListener('keydown', evento => {
+      if ((evento.key === 'Enter' || evento.key === ' ') && evento.target.classList.contains('con-foto')) {
+        evento.preventDefault();
+        abrirVisor(evento.target.querySelector('img').src);
+      }
+    });
+    visor.addEventListener('click', evento => {
+      if (evento.target !== $('visor-img')) cerrarVisor();
+    });
+
+    const ICONOS_TOAST = {
+      exito: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+      peligro: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+    };
+
+    function avisar(texto, tipo = 'exito') {
+      const contenedor = $('toasts');
+      while (contenedor.children.length >= 3) contenedor.firstElementChild.remove();
+
+      const toast = document.createElement('div');
+      toast.className = 'toast toast-' + tipo;
+      const icono = document.createElement('span');
+      icono.className = 'toast-icono';
+      icono.innerHTML = ICONOS_TOAST[tipo];
+      const mensaje = document.createElement('span');
+      mensaje.className = 'toast-texto';
+      mensaje.textContent = texto;
+      const cerrar = document.createElement('button');
+      cerrar.type = 'button';
+      cerrar.className = 'toast-cerrar';
+      cerrar.setAttribute('aria-label', 'Cerrar aviso');
+      cerrar.textContent = '×';
+      const barra = document.createElement('span');
+      barra.className = 'toast-barra';
+      toast.append(icono, mensaje, cerrar, barra);
+      contenedor.append(toast);
+
+      const quitar = () => {
+        if (toast.classList.contains('saliendo')) return;
+        toast.classList.add('saliendo');
+        setTimeout(() => toast.remove(), 250);
+      };
+      cerrar.addEventListener('click', quitar);
+      setTimeout(quitar, 4000);
+    }
+
+    // Menú de la rueda
+    const menuFila = $('menu-fila');
+    let filaMenu = null;
+
+    function cerrarMenu() {
+      menuFila.hidden = true;
+      filaMenu = null;
+    }
+
+    function abrirMenu(fila, boton) {
+      filaMenu = fila;
+      $('menu-opciones').hidden = false;
+      $('menu-confirmar').hidden = true;
+      menuFila.hidden = false;
+      const caja = boton.getBoundingClientRect();
+      const abajo = caja.bottom + 4;
+      const arriba = caja.top - 4 - menuFila.offsetHeight;
+      menuFila.style.top = (abajo + menuFila.offsetHeight > window.innerHeight && arriba > 0 ? arriba : abajo) + 'px';
+      menuFila.style.left = Math.max(8, caja.right - menuFila.offsetWidth) + 'px';
+    }
+
+    cuerpoLista.addEventListener('click', evento => {
+      const boton = evento.target.closest('.engranaje');
+      if (!boton) return;
+      evento.stopPropagation();
+      const fila = boton.closest('tr');
+      if (!menuFila.hidden && filaMenu === fila) cerrarMenu(); else abrirMenu(fila, boton);
+    });
+    document.addEventListener('click', evento => {
+      if (!menuFila.contains(evento.target)) cerrarMenu();
+    });
+    document.addEventListener('scroll', cerrarMenu, true);
+    window.addEventListener('resize', cerrarMenu);
+
+    $('menu-eliminar').addEventListener('click', () => {
+      $('menu-opciones').hidden = true;
+      $('menu-confirmar').hidden = false;
+    });
+    $('menu-no').addEventListener('click', cerrarMenu);
+    $('menu-si').addEventListener('click', () => {
+      const fila = filaMenu;
+      cerrarMenu();
+      filasLista.splice(filasLista.indexOf(fila), 1);
+      fila.remove();
+      mostrarFilas(condicionActual);
+      avisar('Producto eliminado.', 'peligro');
+    });
+    $('menu-modificar').addEventListener('click', () => {
+      const fila = filaMenu;
+      cerrarMenu();
+      abrirModal(fila);
+    });
+
+    // Ventana para añadir o modificar un producto
+    const modal = $('modal');
+    let filaEditando = null;
+
+    function abrirModal(fila) {
+      filaEditando = fila;
+      $('form-inventario').reset();
+      $('error-inventario').textContent = '';
+      $('titulo-modal').textContent = fila ? 'Modificar producto' : 'Nuevo inventario';
+      $('n-limite-bajo').value = LIMITE_BAJO_PREDETERMINADO;
+      actualizarVistaRangos();
+      $('boton-guardar').textContent = fila ? 'Guardar cambios' : 'Añadir al inventario';
+      if (fila) {
+        $('n-nombre').value = fila.dataset.nombre;
+        $('n-codigo').value = fila.cells[1].textContent;
+        $('n-categoria').value = fila.cells[3].textContent;
+        $('n-unidad').value = fila.cells[4].textContent;
+        $('n-cantidad').value = aNumero(fila.cells[5].textContent);
+        $('n-compra').value = fila.cells[6].textContent;
+        $('n-venta').value = fila.cells[7].textContent;
+        $('n-descripcion').value = fila.dataset.descripcion || '';
+        $('n-limite-bajo').value = fila.dataset.limiteBajo || LIMITE_BAJO_PREDETERMINADO;
+      }
+      modal.hidden = false;
+      $('n-nombre').focus();
+    }
+    function cerrarModal() { modal.hidden = true; }
+
+    $('nuevo-inventario').addEventListener('click', () => abrirModal(null));
+    $('cerrar-modal').addEventListener('click', cerrarModal);
+    modal.addEventListener('click', evento => { if (evento.target === modal) cerrarModal(); });
+    document.addEventListener('keydown', evento => {
+      if (evento.key !== 'Escape') return;
+      if (!visor.hidden) { cerrarVisor(); return; }
+      cerrarModal();
+      cerrarMenu();
+      cerrarNota();
+    });
+
+    function actualizarVistaRangos() {
+      const limite = Math.max(1, Math.floor(Number($('n-limite-bajo').value) || 1));
+      $('vista-rangos').innerHTML = `
+        <div><span class="punto-rango verde"></span><strong>En stock:</strong> desde ${limite + 1} unidades en adelante.</div>
+        <div><span class="punto-rango amarillo"></span><strong>Stock bajo:</strong> de 1 a ${limite} unidades.</div>
+        <div><span class="punto-rango rojo"></span><strong>Agotado:</strong> 0 unidades.</div>`;
+    }
+    $('n-limite-bajo').addEventListener('input', actualizarVistaRangos);
+    actualizarVistaRangos();
+
+    $('form-inventario').addEventListener('submit', evento => {
+      evento.preventDefault();
+      const error = $('error-inventario');
+      const nombre = $('n-nombre').value.trim();
+      const codigo = $('n-codigo').value.trim();
+      const cantidad = Number($('n-cantidad').value);
+      const compra = aNumero($('n-compra').value);
+      const venta = aNumero($('n-venta').value);
+      const limiteBajo = Number($('n-limite-bajo').value);
+
+      if (!nombre || !codigo) { error.textContent = 'Escribe el nombre y el código del producto.'; return; }
+      if (filasLista.some(f => f !== filaEditando && f.cells[1].textContent.toLowerCase() === codigo.toLowerCase())) {
+        error.textContent = 'Ya existe un producto con ese código.';
+        return;
+      }
+      if (!Number.isInteger(cantidad) || cantidad < 0 || !(compra > 0) || !(venta > 0)) {
+        error.textContent = 'La cantidad debe ser un número entero igual o mayor que cero y los precios deben ser mayores que cero.'; return;
+      }
+      if (!Number.isInteger(limiteBajo) || limiteBajo < 1) {
+        error.textContent = 'El límite de stock bajo debe ser un número entero igual o mayor que 1.'; return;
+      }
+
+      const valores = [codigo, nombre, $('n-categoria').value.trim(), $('n-unidad').value, aTexto(cantidad), aTexto(compra), aTexto(venta)];
+      let fila = filaEditando;
+
+      if (fila) {
+        valores.forEach((valor, i) => { fila.cells[i + 1].textContent = valor; });
+      } else {
+        fila = cuerpoLista.insertRow();
+        fila.insertCell().innerHTML = '<input type="checkbox" aria-label="Marcar producto">';
+        valores.forEach(valor => fila.insertCell().textContent = valor);
+        prepararFila(fila);
+        fila.dataset.id = siguienteId++;
+        filasLista.push(fila);
+      }
+
+      fila.dataset.nombre = nombre;
+      fila.dataset.descripcion = $('n-descripcion').value.trim();
+      fila.dataset.limiteBajo = String(limiteBajo);
+      const imagen = $('n-imagen').files[0];
+      if (imagen) fila.dataset.imagen = URL.createObjectURL(imagen);
+      actualizarMiniatura(fila);
+      pintarNombre(fila);
+      actualizarEstado(fila);
+      aplicarColumnas();
+
+      if (!filaEditando) {
+        $('filtro').value = '';
+        $('filtro-opciones').hidden = true;
+        condicionActual = () => true;
+      }
+      ordenar();
+      cerrarModal();
+      avisar(filaEditando ? 'Cambios guardados.' : 'Producto añadido al inventario.');
+    });
+  </script>
+
+</body>
+</html>
