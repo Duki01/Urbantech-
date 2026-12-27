@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0058ee">
+  <title>Mi sitio web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root { --alto-barra: 76px; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: "Outfit", "Segoe UI", Arial, sans-serif;
+      color: #17233f;
+      background: #f5f8ff;
+    }
+
+    .barra-menu {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      height: var(--alto-barra);
+      padding: 0 clamp(16px, 5vw, 64px);
+      color: #fff;
+      background: linear-gradient(110deg, #00227a 0%, #0058ee 62%, #2a93ff 100%);
+      border-bottom: 1px solid rgba(255,255,255,.22);
+      box-shadow: 0 8px 28px rgba(0,60,180,.20);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 4px;
+    }
+    .logo svg { width: 36px; height: 36px; }
+
+    .cuerpo {
+      display: flex;
+      min-height: calc(100vh - var(--alto-barra));
+      min-height: calc(100dvh - var(--alto-barra));
+    }
+
+    .riel {
+      position: sticky;
+      top: var(--alto-barra);
+      align-self: flex-start;
+      flex: 0 0 76px;
+      width: 76px;
+      height: calc(100vh - var(--alto-barra));
+      height: calc(100dvh - var(--alto-barra));
+      padding: 14px 5px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background: #fff;
+      border-right: 1px solid #dbe5fb;
+      box-shadow: 4px 0 18px rgba(0,60,180,.07);
+    }
+    .riel::-webkit-scrollbar { display: none; }
+    .riel ul {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      list-style: none;
+    }
+    .riel a {
+      display: flex;
+      min-height: 58px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 2px;
+      color: #687797;
+      text-decoration: none;
+      font-size: 9.5px;
+      font-weight: 500;
+      line-height: 1.15;
+      text-align: center;
+      border-radius: 11px;
+      transition: color .18s ease, background .18s ease, transform .18s ease;
+    }
+    .riel a:hover {
+      color: #0759df;
+      background: #f0f5ff;
+    }
+    .riel a:focus-visible {
+      outline: 3px solid #8bb7ff;
+      outline-offset: 2px;
+    }
+    .riel a.activo {
+      color: #0759df;
+      background: #eaf1ff;
+      font-weight: 700;
+    }
+    .riel-icono { display: grid; place-items: center; }
+    .riel-icono svg {
+      width: 23px;
+      height: 23px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Área de trabajo intencionalmente vacía por ahora. */
+    main { flex: 1; min-width: 0; }
+
+    @media (max-width: 700px) {
+      :root { --alto-barra: 68px; }
+      .barra-menu { padding: 0 18px; }
+      .riel { flex-basis: 68px; width: 68px; padding-inline: 4px; }
+      .riel a { font-size: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="barra-menu">
+    <div class="logo" aria-label="Mi sitio web">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 2 36 11v18L20 38 4 29V11z" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <path d="M20 12l8 8-8 8-8-8z" fill="#fff"/>
+      </svg>
+      <span>LOGO</span>
+    </div>
+  </header>
+
+  <div class="cuerpo">
+    <nav class="riel" aria-label="Navegación principal">
+      <ul>
+        <li>
+          <a href="#inicio" class="activo" aria-current="page">
+            <span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span>
+            <span>Inicio</span>
+          </a>
+        </li>
+        <li>
+          <a href="#inventario">
+            <span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg></span>
+            <span>Inventario</span>
+          </a>
+        </li>
+        <li>
+          <a href="#ventas">
+            <span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l3 11h10l3-8H7M9 20h.01M18 20h.01"/></svg></span>
+            <span>Ventas</span>
+          </a>
+        </li>
+        <li>
+          <a href="#estadisticas">
+            <span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M12 20V4M20 20v-6"/></svg></span>
+            <span>Estadísticas</span>
+          </a>
+        </li>
+        <li>
+          <a href="#historial">
+            <span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></span>
+            <span>Historial</span>
+          </a>
+        </li>
+        <li>
+          <a href="#configuracion">
+            <span class="riel-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg></span>
+            <span>Configuración</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <main id="contenido" aria-label="Área de contenido"></main>
+  </div>
+
+  <script>
+    // Mantiene un único elemento de navegación como activo.
+    document.querySelectorAll(".riel a").forEach((enlace) => {
+      enlace.addEventListener("click", () => {
+        document.querySelectorAll(".riel a").forEach((item) => {
+          item.classList.remove("activo");
+          item.removeAttribute("aria-current");
+        });
+        enlace.classList.add("activo");
+        enlace.setAttribute("aria-current", "page");
+      });
+    });
+  </script>
+</body>
+</html>
